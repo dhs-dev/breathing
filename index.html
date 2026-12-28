@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Cat Breathing Monitor</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #f3f5f2;
+        color: #26352d;
+        display: flex;
+        flex-direction: column;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    /* Top 20% */
+    #display {
+        height: 20%;
+        min-height: 20%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 10px;
+        background: #f3f5f2;
+    }
+
+    #instructions {
+        font-size: clamp(13px, 3.5vw, 17px);
+        line-height: 1.4;
+        max-width: 90%;
+    }
+
+    #bpm {
+        font-size: clamp(52px, 15vw, 90px);
+        font-weight: 800;
+        line-height: 1;
+        color: #237a50;
+    }
+
+    #bpm-label {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        margin-top: 5px;
+    }
+
+    #details {
+        font-size: 12px;
+        color: #718078;
+        margin-top: 5px;
+    }
+
+    /* Bottom 80% */
+    #tapButton {
+        height: 80%;
+        width: 100%;
+        border: none;
+        border-radius: 0;
+        background: #368b60;
+        color: white;
+        font-size: clamp(28px, 7vw, 48px);
+        font-weight: 800;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        padding: 20px;
+    }
+
+    #tapButton:active {
+        background: #246c47;
+        transform: scale(0.99);
+    }
+
+    #tapButton span {
+        font-size: 18px;
+        font-weight: 400;
+        opacity: 0.85;
+    }
+
+    /* Reset control */
+    #reset {
+        position: absolute;
+        top: max(8px, env(safe-area-inset-top));
+        right: 12px;
+        border: 1px solid #c6d2ca;
+        background: #ffffff;
+        color: #43564a;
+        border-radius: 20px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        z-index: 2;
+    }
+
+    #reset:active {
+        background: #e2eae4;
+    }
+
+
+/* Landscape layout */
+@media (orientation: landscape) {
+    body {
+        flex-direction: row;
+    }
+
+    #display {
+        width: 35%;
+        height: 100%;
+        min-height: 100%;
+        padding: 10px;
+    }
+
+    #tapButton {
+        width: 65%;
+        height: 100%;
+        font-size: clamp(24px, 5vw, 42px);
+    }
+
+    #bpm {
+        font-size: clamp(45px, 10vw, 80px);
+    }
+
+    #instructions {
+        font-size: clamp(12px, 2vw, 16px);
+    }
+}
+
+
+</style>
+</head>
+
+<body>
+
+    <div id="display">
+
+        <div id="instructions">
+            <strong>Cat Breathing Monitor</strong><br>
+            Watch your cat's chest.<br>
+            Tap the button once for each breath (chest expansion).
+        </div>
+
+        <div id="readout" style="display:none;">
+            <div id="bpm">--</div>
+            <div id="bpm-label">BREATHS PER MINUTE</div>
+            <div id="details">0 breaths counted</div>
+        </div>
+
+    </div>
+
+    <button id="reset" onclick="resetCounter()">↻ Reset</button>
+
+    <button id="tapButton" onclick="countBreath()">
+        TAP FOR EACH BREATH
+        <span>Tap when the chest expands</span>
+    </button>
+
+<script>
+    let count = 0;
+    let startTime = null;
+
+    const instructions = document.getElementById("instructions");
+    const readout = document.getElementById("readout");
+    const bpmDisplay = document.getElementById("bpm");
+    const details = document.getElementById("details");
+    const tapButton = document.getElementById("tapButton");
+
+
+
+function countBreath() {
+
+    // First press establishes the starting time
+    if (startTime === null) {
+        startTime = performance.now();
+
+        instructions.style.display = "none";
+        readout.style.display = "block";
+
+        count = 1;
+        bpmDisplay.textContent = "--";
+        details.textContent = "1 press · Waiting for next breath";
+
+        return;
+    }
+
+    count++;
+
+    const elapsedSeconds =
+        (performance.now() - startTime) / 1000;
+
+    // Number of completed breathing intervals
+    const breaths = count - 1;
+
+    // Calculate average breaths per minute
+    const bpm = (60 * breaths) / elapsedSeconds;
+
+    bpmDisplay.textContent = Math.round(bpm);
+
+    details.textContent =
+        breaths + (breaths === 1 ? " interval" : " intervals")
+        + " · " + elapsedSeconds.toFixed(1) + " seconds";
+
+    // Brief visual feedback
+    tapButton.style.background = "#246c47";
+
+    setTimeout(() => {
+        tapButton.style.background = "#368b60";
+    }, 100);
+}
+
+    function resetCounter() {
+        count = 0;
+        startTime = null;
+
+        instructions.style.display = "block";
+        readout.style.display = "none";
+
+        bpmDisplay.textContent = "--";
+        details.textContent = "0 breaths counted";
+    }
+</script>
+
+</body>
+</html>
+
